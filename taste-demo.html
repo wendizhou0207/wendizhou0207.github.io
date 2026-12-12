@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-type="software" data-radius="sharp">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="page-type" content="software" />
+  <meta name="site-kind" content="software" />
+  <meta name="theme-color" content="#F7F6F2" />
+  <meta name="description" content="Patchline — 面向研发团队的极速代码评审与合并队列工具，把每次 Pull Request 的差异审查、门禁验证与冲突消解收拢到同一视图。" />
+  <meta property="og:title" content="Patchline — 面向研发团队的代码评审与合并队列" />
+  <meta property="og:description" content="按语义分块查看红绿 Diff、一键接受修改建议，自动维护主干可发布状态。" />
+  <title>Patchline — 面向研发团队的代码评审与合并队列</title>
+  <style>
+    :root {
+      --bg: #F7F6F2;
+      --surface: #FFFFFF;
+      --surface-muted: #EFECE6;
+      --ink: #111315;
+      --ink-muted: #525860;
+      --ink-subtle: #767E87;
+      --border: #DDD9D0;
+      --border-strong: #BFC4CC;
+      --accent: #D94826;
+      --accent-hover: #BD3A1B;
+      --accent-soft: #FCECE8;
+
+      --dark-bg: #111315;
+      --dark-surface: #1A1D21;
+      --dark-border: #2C3138;
+      --dark-ink: #F5F4F0;
+      --dark-muted: #A1A8B3;
+
+      --diff-add-bg: #EAF7EF;
+      --diff-add-ink: #116336;
+      --diff-del-bg: #FDECEC;
+      --diff-del-ink: #A61D24;
+
+      --radius: 6px;
+      --radius-lg: 10px;
+      --wrap: 1180px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Skip Link & Focus */
+    .skip-link {
+      position: fixed;
+      top: -60px;
+      left: 24px;
+      z-index: 200;
+      background: var(--ink);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: var(--radius);
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: top 160ms var(--ease);
+    }
+    .skip-link:focus { top: 16px; }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    /* Equal Left & Right Content Edges */
+    .wrap {
+      width: 100%;
+      max-width: var(--wrap);
+      margin: 0 auto;
+      padding: 0 32px;
+    }
+
+    /* Header / Nav */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      height: 68px;
+      background: rgba(247, 246, 242, 0.90);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-mark {
+      width: 24px;
+      height: 24px;
+      display: grid;
+      place-items: center;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      position: relative;
+      text-decoration: none;
+      color: var(--ink-muted);
+      font-size: 14px;
+      font-weight: 500;
+      padding: 8px 0;
+      transition: color 180ms var(--ease);
+    }
+
+    .nav-links a::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 4px;
+      height: 1.5px;
+      background: var(--ink);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 220ms var(--ease);
+    }
+
+    .nav-links a:hover { color: var(--ink); }
+    .nav-links a:hover::after { transform: scaleX(1); }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* One Button System (solid + outline, step on hover, press on click) */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 20px;
+      border-radius: var(--radius);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 140ms var(--ease), background 160ms var(--ease), border-color 160ms var(--ease), color 160ms var(--ease);
+    }
+
+    .btn-primary {
+      background: var(--ink);
+      color: #FFFFFF;
+    }
+    .btn-primary:hover {
+      background: var(--accent);
+      transform: translateY(-1px);
+    }
+    .btn-primary:active {
+      transform: translateY(1px);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--ink);
+      border-color: var(--border-strong);
+    }
+    .btn-secondary:hover {
+      border-color: var(--ink);
+      background: var(--surface);
+      transform: translateY(-1px);
+    }
+    .btn-secondary:active {
+      transform: translateY(1px);
+    }
+
+    .btn-light {
+      background: #FFFFFF;
+      color: var(--ink);
+    }
+    .btn-light:hover {
+      background: var(--accent);
+      color: #FFFFFF;
+      transform: translateY(-1px);
+    }
+    .btn-light:active {
+      transform: translateY(1px);
+    }
+
+    /* Hero Entrance Animation (once on load) */
+    @keyframes enterUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    [data-enter] .e-1 { animation: enterUp 520ms var(--ease) 40ms both; }
+    [data-enter] .e-2 { animation: enterUp 560ms var(--ease) 120ms both; }
+    [data-enter] .e-3 { animation: enterUp 600ms var(--ease) 200ms both; }
+
+    @media (prefers-reduced-motion: reduce) {
+      [data-enter] .e-1, [data-enter] .e-2, [data-enter] .e-3 { animation: none !important; }
+      .pulse-dot { animation: none !important; }
+    }
+
+    /* Section Rhythm: One Section Per Screen */
+    main > section {
+      min-height: calc(100svh - 68px);
+      display: flex;
+      align-items: center;
+      padding: 64px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* Screen 1: Hero */
+    .hero {
+      padding: 48px 0 56px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.18fr;
+      gap: 48px;
+      align-items: center;
+    }
+
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    .kicker-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    h1 {
+      font-size: clamp(34px, 4.1vw, 52px);
+      line-height: 1.12;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      margin-bottom: 20px;
+    }
+
+    .hero-lead {
+      font-size: 16.5px;
+      color: var(--ink-muted);
+      max-width: 480px;
+      margin-bottom: 24px;
+    }
+
+    .hard-fact {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: var(--ink);
+      margin-bottom: 28px;
+    }
+
+    .hard-fact strong { color: var(--accent); font-weight: 700; }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Real Product UI in app-frame (Code Diff Review Tool) */
+    .app-frame {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(17, 19, 21, 0.08);
+    }
+
+    .app-chrome {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: var(--surface-muted);
+      border-bottom: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .chrome-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pr-tag {
+      background: var(--ink);
+      color: #fff;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .diff-body {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.75;
+    }
+
+    .diff-line {
+      display: grid;
+      grid-template-columns: 36px 20px 1fr;
+      padding: 2px 14px;
+      white-space: pre;
+      overflow-x: auto;
+    }
+
+    .diff-ln { color: var(--ink-subtle); user-select: none; }
+    .diff-del { background: var(--diff-del-bg); color: var(--diff-del-ink); }
+    .diff-add { background: var(--diff-add-bg); color: var(--diff-add-ink); }
+
+    .diff-review-bar {
+      padding: 14px 16px;
+      background: var(--bg);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .diff-status {
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .diff-status strong { color: var(--ink); }
+
+    .diff-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mini-btn {
+      min-height: 36px;
+      padding: 0 14px;
+      font-size: 12.5px;
+    }
+
+    /* Section 2: Pipeline Diagram + Capabilities */
+    .sec-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 36px;
+    }
+
+    h2 {
+      font-size: clamp(26px, 3vw, 38px);
+      line-height: 1.18;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+    }
+
+    .sec-sub {
+      color: var(--ink-muted);
+      font-size: 15.5px;
+      max-width: 440px;
+    }
+
+    .diagram-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+
+    .diagram-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .pause-btn {
+      min-height: 32px;
+      padding: 0 12px;
+      font-size: 12px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .pause-btn:hover { border-color: var(--ink); }
+
+    .pulse-dot {
+      animation: pulseTravel 3.2s linear infinite;
+    }
+
+    body.paused .pulse-dot {
+      animation-play-state: paused;
+    }
+
+    @keyframes pulseTravel {
+      0%   { offset-distance: 0%; opacity: 0; }
+      10%  { opacity: 1; }
+      90%  { opacity: 1; }
+      100% { offset-distance: 100%; opacity: 0; }
+    }
+
+    .card-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .feature-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      transition: transform 180ms var(--ease), border-color 180ms var(--ease);
+    }
+
+    .feature-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--ink);
+    }
+
+    .card-index {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .feature-card h3 {
+      font-size: 17px;
+      font-weight: 650;
+      margin-bottom: 8px;
+    }
+
+    .feature-card p {
+      font-size: 14.5px;
+      color: var(--ink-muted);
+    }
+
+    /* Section 3: Contrasting Dark Band (Typographic Moment + Live Queue Cycle) */
+    .dark-band {
+      background: var(--dark-bg);
+      color: var(--dark-ink);
+      border-bottom-color: var(--dark-border);
+    }
+
+    .dark-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 56px;
+      align-items: center;
+    }
+
+    .statement {
+      font-size: clamp(28px, 3.4vw, 44px);
+      line-height: 1.24;
+      font-weight: 650;
+      letter-spacing: -0.025em;
+    }
+
+    .statement .dim {
+      color: var(--dark-muted);
+      transition: color 360ms var(--ease);
+    }
+
+    .statement .lit {
+      color: var(--dark-ink);
+    }
+
+    .statement .accent-word {
+      color: #F26B4B;
+    }
+
+    .queue-panel {
+      background: var(--dark-surface);
+      border: 1px solid var(--dark-border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+    }
+
+    .queue-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--dark-border);
+      margin-bottom: 14px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--dark-muted);
+    }
+
+    .queue-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border-radius: var(--radius);
+      border: 1px solid transparent;
+      margin-bottom: 8px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      transition: background 240ms var(--ease), border-color 240ms var(--ease);
+    }
+
+    .queue-item.active {
+      background: rgba(217, 72, 38, 0.12);
+      border-color: rgba(242, 107, 75, 0.45);
+    }
+
+    .q-badge {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: #252A30;
+      color: var(--dark-muted);
+    }
+
+    .queue-item.active .q-badge {
+      background: #D94826;
+      color: #FFFFFF;
+    }
+
+    /* Section 4: Close & Trial Form */
+    .close-band {
+      min-height: 76svh;
+    }
+
+    .close-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 56px;
+      align-items: center;
+    }
+
+    .trial-form {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+    }
+
+    .field {
+      margin-bottom: 16px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .field input {
+      width: 100%;
+      min-height: 44px;
+      padding: 0 14px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      font-family: inherit;
+      font-size: 14.5px;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    .field input:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: var(--surface);
+    }
+
+    .field-msg {
+      font-size: 12.5px;
+      margin-top: 6px;
+      min-height: 18px;
+      color: var(--accent);
+    }
+
+    .form-note {
+      font-size: 12.5px;
+      color: var(--ink-subtle);
+      margin-top: 12px;
+    }
+
+    /* Footer */
+    footer {
+      background: var(--bg);
+      padding: 36px 0;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 20px;
+    }
+
+    .footer-links a {
+      color: var(--ink-muted);
+      text-decoration: none;
+    }
+
+    .footer-links a:hover { color: var(--ink); }
+
+    /* Responsive (1024, 768, 390) */
+    @media (max-width: 960px) {
+      .hero-grid, .dark-grid, .close-grid { grid-template-columns: 1fr; gap: 32px; }
+      .card-row { grid-template-columns: 1fr; }
+      .sec-head { flex-direction: column; align-items: flex-start; }
+      .nav-links { display: none; }
+    }
+
+    @media (max-width: 520px) {
+      .wrap { padding: 0 20px; }
+      .hero-actions .btn, .trial-form .btn { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <!-- deal: kind=software, palette=warm-paper-ink-vermilion, hero=split-app-frame, rhythm=dark-band, buttons=solid-sharp -->
+  <a class="skip-link" href="#main">跳至正文</a>
+
+  <header class="site-header">
+    <div class="wrap nav-inner">
+      <a class="brand" href="#top">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+            <rect x="1.5" y="1.5" width="19" height="19" rx="4" stroke="#111315" stroke-width="2"/>
+            <path d="M6 11H16M11 6V16" stroke="#D94826" stroke-width="2" stroke-linecap="square"/>
+          </svg>
+        </span>
+        Patchline
+      </a>
+
+      <nav aria-label="主导航">
+        <ul class="nav-links">
+          <li><a href="#workflow">审查流水线</a></li>
+          <li><a href="#queue">合并队列</a></li>
+          <li><a href="#trial">开始试用</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <a class="btn btn-primary" href="#trial">开始免费试用</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Screen 1: Hero -->
+    <section id="top" class="hero" data-enter>
+      <div class="wrap hero-grid">
+        <div>
+          <div class="kicker e-1"><span class="kicker-dot"></span>面向研发团队的代码评审工具</div>
+          <h1 class="e-1">把代码差异审查与主干合并收拢到同一视图</h1>
+          <p class="hero-lead e-2">Patchline 按函数语义自动拆分 Pull Request 变更，直接在红绿 Diff 上验证单测与冲突，让每一次合入都可预期。</p>
+          <div class="hard-fact e-2">
+            <span>平均合入等待</span>
+            <strong>18 分钟 → 4 分钟</strong>
+            <span>· 支持 GitHub / GitLab</span>
+          </div>
+          <div class="hero-actions e-3">
+            <a class="btn btn-primary" href="#trial">开始免费试用</a>
+            <a class="btn btn-secondary" href="#workflow">查看流水线结构</a>
+          </div>
+        </div>
+
+        <div class="app-frame e-3" aria-label="交互式代码差异评审预览">
+          <div class="app-chrome">
+            <div class="chrome-left">
+              <span class="pr-tag">PR #418</span>
+              <span>src/queue/retry.ts</span>
+            </div>
+            <span id="diffBadge">待审查 · +4 −2</span>
+          </div>
+
+          <div class="diff-body" role="region" aria-label="代码差异内容">
+            <div class="diff-line"><span class="diff-ln">41</span><span> </span><span>export async function enqueuePatch(id: string) {</span></div>
+            <div class="diff-line diff-del"><span class="diff-ln">42</span><span>-</span><span>  const lock = await acquireLock(id);</span></div>
+            <div class="diff-line diff-del"><span class="diff-ln">43</span><span>-</span><span>  return runChecks(id, lock);</span></div>
+            <div class="diff-line diff-add"><span class="diff-ln">42</span><span>+</span><span>  const lock = await acquireLock(id, { ttlMs: 30_000 });</span></div>
+            <div class="diff-line diff-add"><span class="diff-ln">43</span><span>+</span><span>  try {</span></div>
+            <div class="diff-line diff-add"><span class="diff-ln">44</span><span>+</span><span>    return await runChecks(id, lock);</span></div>
+            <div class="diff-line diff-add"><span class="diff-ln">45</span><span>+</span><span>  } finally { await lock.release(); }</span></div>
+            <div class="diff-line"><span class="diff-ln">46</span><span> </span><span>}</span></div>
+          </div>
+
+          <div class="diff-review-bar">
+            <div class="diff-status" id="diffStatus">检查项：<strong>单元测试 142/142 通过</strong></div>
+            <div class="diff-controls">
+              <button type="button" class="btn btn-secondary mini-btn" id="btnRequestChange">退回修改</button>
+              <button type="button" class="btn btn-primary mini-btn" id="btnAcceptDiff">接受此修改</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Screen 2: Diagram Card + 3 Core Capabilities -->
+    <section id="workflow">
+      <div class="wrap">
+        <div class="sec-head">
+          <h2>一条输入，三条并行验证轨道</h2>
+          <p class="sec-sub">提交进入队列后，语义拆分、门禁检查与合并预演同时运行，不互相阻塞。</p>
+        </div>
+
+        <div class="diagram-card">
+          <div class="diagram-bar">
+            <span>合并前并行验证拓扑</span>
+            <button type="button" class="pause-btn" id="btnPauseMotion" aria-pressed="false">暂停脉冲</button>
+          </div>
+          <svg viewBox="0 0 1060 220" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="PR 提交经核心调度器进入三条并行验证轨道并汇入主干">
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M1 1.5L9 5L1 8.5Z" fill="#767E87"/>
+              </marker>
+            </defs>
+
+            <!-- Paths -->
+            <path id="p1" d="M 186 110 L 292 110" fill="none" stroke="#BFC4CC" stroke-width="1.8" marker-end="url(#arrow)"/>
+            <path id="p2" d="M 472 110 L 530 110 Q 546 110 546 94 L 546 56 Q 546 40 562 40 L 620 40" fill="none" stroke="#BFC4CC" stroke-width="1.8" marker-end="url(#arrow)"/>
+            <path id="p3" d="M 472 110 L 620 110" fill="none" stroke="#D94826" stroke-width="2" marker-end="url(#arrow)"/>
+            <path id="p4" d="M 472 110 L 530 110 Q 546 110 546 126 L 546 164 Q 546 180 562 180 L 620 180" fill="none" stroke="#BFC4CC" stroke-width="1.8" marker-end="url(#arrow)"/>
+            <path id="p5" d="M 812 40 L 856 40 Q 872 40 872 56 L 872 94 Q 872 110 888 110 L 908 110" fill="none" stroke="#BFC4CC" stroke-width="1.8" marker-end="url(#arrow)"/>
+            <path id="p6" d="M 812 110 L 908 110" fill="none" stroke="#D94826" stroke-width="2" marker-end="url(#arrow)"/>
+            <path id="p7" d="M 812 180 L 856 180 Q 872 180 872 164 L 872 126 Q 872 110 888 110 L 908 110" fill="none" stroke="#BFC4CC" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+            <!-- Moving Pulse Dots -->
+            <circle r="4.5" fill="#D94826" class="pulse-dot" style="offset-path: path('M 186 110 L 292 110')"/>
+            <circle r="4.5" fill="#D94826" class="pulse-dot" style="offset-path: path('M 472 110 L 620 110'); animation-delay: 0.5s"/>
+            <circle r="4.5" fill="#111315" class="pulse-dot" style="offset-path: path('M 472 110 L 530 110 Q 546 110 546 94 L 546 56 Q 546 40 562 40 L 620 40'); animation-delay: 0.9s"/>
+            <circle r="4.5" fill="#111315" class="pulse-dot" style="offset-path: path('M 472 110 L 530 110 Q 546 110 546 126 L 546 164 Q 546 180 562 180 L 620 180'); animation-delay: 1.2s"/>
+            <circle r="4.5" fill="#D94826" class="pulse-dot" style="offset-path: path('M 812 110 L 908 110'); animation-delay: 1.6s"/>
+
+            <!-- Input -->
+            <rect x="20" y="76" width="166" height="68" rx="6" fill="#F7F6F2" stroke="#111315" stroke-width="1.4"/>
+            <text x="103" y="106" text-anchor="middle" font-size="14" font-weight="700" fill="#111315">提交 Pull Request</text>
+            <text x="103" y="126" text-anchor="middle" font-size="11.5" fill="#525860">Webhook 触发</text>
+
+            <!-- Processor Hub -->
+            <rect x="296" y="70" width="176" height="80" rx="6" fill="#111315"/>
+            <text x="384" y="104" text-anchor="middle" font-size="14.5" font-weight="700" fill="#FFFFFF">Patchline 调度器</text>
+            <text x="384" y="125" text-anchor="middle" font-size="11.5" fill="#A1A8B3">依赖图与批次编排</text>
+
+            <!-- 3 Parallel Lanes -->
+            <rect x="624" y="14" width="188" height="52" rx="6" fill="#FFFFFF" stroke="#DDD9D0" stroke-width="1.4"/>
+            <text x="718" y="38" text-anchor="middle" font-size="13.5" font-weight="650" fill="#111315">语义 Diff 分块</text>
+            <text x="718" y="55" text-anchor="middle" font-size="11" fill="#525860">按调用关系折叠无关改动</text>
+
+            <rect x="624" y="84" width="188" height="52" rx="6" fill="#FCECE8" stroke="#D94826" stroke-width="1.4"/>
+            <text x="718" y="108" text-anchor="middle" font-size="13.5" font-weight="650" fill="#111315">门禁与单测验证</text>
+            <text x="718" y="125" text-anchor="middle" font-size="11" fill="#BD3A1B">覆盖率 · 类型 · 安全扫描</text>
+
+            <rect x="624" y="154" width="188" height="52" rx="6" fill="#FFFFFF" stroke="#DDD9D0" stroke-width="1.4"/>
+            <text x="718" y="178" text-anchor="middle" font-size="13.5" font-weight="650" fill="#111315">合并预演沙箱</text>
+            <text x="718" y="195" text-anchor="middle" font-size="11" fill="#525860">提前拦截主干冲突</text>
+
+            <!-- Output -->
+            <rect x="912" y="76" width="128" height="68" rx="6" fill="#111315"/>
+            <text x="976" y="106" text-anchor="middle" font-size="14" font-weight="700" fill="#FFFFFF">安全合入</text>
+            <text x="976" y="126" text-anchor="middle" font-size="11.5" fill="#A1A8B3">main 永不红灯</text>
+          </svg>
+        </div>
+
+        <div class="card-row">
+          <article class="feature-card">
+            <div class="card-index">01 / SEMANTIC DIFF</div>
+            <h3>按函数语义阅读变更</h3>
+            <p>自动把格式调整与核心逻辑改动分层呈现，评审人先看关键路径，再核对边界条件。</p>
+          </article>
+          <article class="feature-card">
+            <div class="card-index">02 / MERGE QUEUE</div>
+            <h3>预测性批次合并</h3>
+            <p>多个 PR 排队时自动并行预演组合结果，单个失败立即剔除，不连累队列里的其他提交。</p>
+          </article>
+          <article class="feature-card">
+            <div class="card-index">03 / OWNER ROUTING</div>
+            <h3>按历史上下文指派评审</h3>
+            <p>结合代码归属与最近改动记录推荐评审人，避免核心模块无人认领或重复打扰。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Screen 3: Contrasting Dark Band (Typographic Moment + Cycling Queue) -->
+    <section id="queue" class="dark-band">
+      <div class="wrap dark-grid">
+        <div>
+          <h2 class="statement" id="statementMoment">
+            <span class="lit">主干分支不该靠人工喊话维持绿灯。</span>
+            <span class="dim">每一次合并请求在进入 </span><span class="accent-word">main</span><span class="dim"> 之前，都已经和最新主干完成过完整构建。</span>
+          </h2>
+        </div>
+
+        <div class="queue-panel" aria-label="合并队列轮转状态">
+          <div class="queue-head">
+            <span>LIVE MERGE QUEUE · main</span>
+            <span id="queueClock">轮转中 (3s)</span>
+          </div>
+          <div class="queue-item active" data-q="0">
+            <span>#418 fix(queue): release lock on timeout</span>
+            <span class="q-badge">验证中</span>
+          </div>
+          <div class="queue-item" data-q="1">
+            <span>#421 feat(diff): collapse generated files</span>
+            <span class="q-badge">排队中</span>
+          </div>
+          <div class="queue-item" data-q="2">
+            <span>#424 refactor(hook): dedupe webhook retry</span>
+            <span class="q-badge">等待批次</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Screen 4: Close & Trial Form -->
+    <section id="trial" class="close-band">
+      <div class="wrap close-grid">
+        <div>
+          <div class="kicker"><span class="kicker-dot"></span>五分钟接入现有仓库</div>
+          <h2>先在任意一个公开或私有仓库试跑一周</h2>
+          <p class="hero-lead" style="margin-top: 16px;">无需迁移代码托管平台，安装 GitHub App 后自动同步分支保护规则，随时可一键停用。</p>
+        </div>
+
+        <form class="trial-form" id="trialForm" novalidate>
+          <div class="field">
+            <label for="workEmail">工作邮箱</label>
+            <input id="workEmail" name="email" type="email" autocomplete="email" placeholder="you@company.example" required />
+            <div class="field-msg" id="emailMsg" role="alert"></div>
+          </div>
+          <div class="field">
+            <label for="repoName">首个接入仓库（选填）</label>
+            <input id="repoName" name="repo" type="text" placeholder="org/core-service" />
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%;">申请 14 天团队试用</button>
+          <p class="form-note" id="formNote">示例演示表单，不会向外发送真实请求。联系地址：hello@patchline.example</p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <span>© 2026 Patchline · 海淀中关村西区 · 联系方式 hello@patchline.example</span>
+      <div class="footer-links">
+        <a href="#workflow">审查流水线</a>
+        <a href="#queue">合并队列</a>
+        <a href="#trial">开始试用</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Interactive Diff Buttons
+    const diffBadge = document.getElementById('diffBadge');
+    const diffStatus = document.getElementById('diffStatus');
+    document.getElementById('btnAcceptDiff').addEventListener('click', () => {
+      diffBadge.textContent = '已批准 · 进入队列';
+      diffBadge.style.color = '#116336';
+      diffStatus.innerHTML = '状态：<strong>已接受修改，正在并入 main 预演批次</strong>';
+    });
+    document.getElementById('btnRequestChange').addEventListener('click', () => {
+      diffBadge.textContent = '已退回修改';
+      diffBadge.style.color = '#A61D24';
+      diffStatus.innerHTML = '状态：<strong>已附行级批注并通知作者修订</strong>';
+    });
+
+    // Pause / Resume Motion Control (Rule: anything moving past 5s has a pause button)
+    const btnPause = document.getElementById('btnPauseMotion');
+    let paused = false;
+    btnPause.addEventListener('click', () => {
+      paused = !paused;
+      document.body.classList.toggle('paused', paused);
+      btnPause.setAttribute('aria-pressed', String(paused));
+      btnPause.textContent = paused ? '恢复脉冲' : '暂停脉冲';
+      document.getElementById('queueClock').textContent = paused ? '已暂停' : '轮转中 (3s)';
+    });
+
+    // 3s Queue Card Loop (restarts on hover)
+    const items = Array.from(document.querySelectorAll('.queue-item'));
+    let qIdx = 0;
+    const badges = ['验证中', '排队中', '等待批次'];
+    function renderQueue() {
+      items.forEach((el, idx) => {
+        const isActive = idx === qIdx;
+        el.classList.toggle('active', isActive);
+        el.querySelector('.q-badge').textContent = isActive ? '验证中' : badges[(idx + 1) % 3];
+      });
+    }
+    let qTimer = setInterval(() => {
+      if (paused) return;
+      qIdx = (qIdx + 1) % items.length;
+      renderQueue();
+    }, 3000);
+
+    document.querySelector('.queue-panel').addEventListener('mouseenter', () => {
+      if (paused) return;
+      clearInterval(qTimer);
+      qIdx = 0;
+      renderQueue();
+      qTimer = setInterval(() => {
+        if (paused) return;
+        qIdx = (qIdx + 1) % items.length;
+        renderQueue();
+      }, 3000);
+    });
+
+    // Form Validation (error under its own field, honest demo notice)
+    const form = document.getElementById('trialForm');
+    const emailInput = document.getElementById('workEmail');
+    const emailMsg = document.getElementById('emailMsg');
+    const formNote = document.getElementById('formNote');
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const val = emailInput.value.trim();
+      if (!val || !val.includes('@') || !val.includes('.')) {
+        emailMsg.textContent = '请输入有效的工作邮箱地址。';
+        emailInput.focus();
+        return;
+      }
+      emailMsg.textContent = '';
+      formNote.style.color = '#116336';
+      formNote.textContent = '前端表单校验已通过（当前为演示页面，未连接后端发送服务）。';
+    });
+  </script>
+</body>
+</html>
