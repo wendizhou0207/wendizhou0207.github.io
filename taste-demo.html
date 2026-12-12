@@ -1,107 +1,154 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-type="software" data-radius="sharp">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="page-type" content="software" />
-  <meta name="site-kind" content="software" />
-  <meta name="theme-color" content="#F7F6F2" />
-  <meta name="description" content="Patchline — 面向研发团队的极速代码评审与合并队列工具，把每次 Pull Request 的差异审查、门禁验证与冲突消解收拢到同一视图。" />
-  <meta property="og:title" content="Patchline — 面向研发团队的代码评审与合并队列" />
-  <meta property="og:description" content="按语义分块查看红绿 Diff、一键接受修改建议，自动维护主干可发布状态。" />
-  <title>Patchline — 面向研发团队的代码评审与合并队列</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B0B0D" />
+  <title>Patchline — Review code at the speed of thought</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #F7F6F2;
-      --surface: #FFFFFF;
-      --surface-muted: #EFECE6;
-      --ink: #111315;
-      --ink-muted: #525860;
-      --ink-subtle: #767E87;
-      --border: #DDD9D0;
-      --border-strong: #BFC4CC;
-      --accent: #D94826;
-      --accent-hover: #BD3A1B;
-      --accent-soft: #FCECE8;
+      --bg: #0B0B0D;
+      --bg-elevated: rgba(20, 20, 24, 0.72);
+      --bg-card: rgba(24, 24, 29, 0.78);
+      --bg-subtle: rgba(255, 255, 255, 0.04);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --text: #F4F3EF;
+      --text-muted: #9D9C98;
+      --text-dim: #6C6B67;
+      --terracotta: #E25D36;
+      --terracotta-soft: rgba(226, 93, 54, 0.16);
+      --brass: #CCA870;
+      --brass-soft: rgba(204, 168, 112, 0.14);
+      --emerald: #4ADE80;
+      --emerald-soft: rgba(74, 222, 128, 0.12);
+      --rose: #FB7185;
+      --rose-soft: rgba(251, 113, 133, 0.11);
 
-      --dark-bg: #111315;
-      --dark-surface: #1A1D21;
-      --dark-border: #2C3138;
-      --dark-ink: #F5F4F0;
-      --dark-muted: #A1A8B3;
-
-      --diff-add-bg: #EAF7EF;
-      --diff-add-ink: #116336;
-      --diff-del-bg: #FDECEC;
-      --diff-del-ink: #A61D24;
-
-      --radius: 6px;
-      --radius-lg: 10px;
-      --wrap: 1180px;
-      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-      --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
-      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-serif: 'Instrument Serif', Georgia, serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
-    body {
-      font-family: var(--font-sans);
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
       background: var(--bg);
-      color: var(--ink);
-      line-height: 1.55;
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-optical-sizing: auto;
       -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-text-size-adjust: 100%;
+      scrollbar-gutter: stable;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100svh;
+      background: var(--bg);
       overflow-x: hidden;
+      line-height: 1.5;
     }
 
-    /* Skip Link & Focus */
-    .skip-link {
+    button, a, [role="button"] {
+      touch-action: manipulation;
+      font: inherit;
+      color: inherit;
+    }
+
+    button, [role="button"], .tab-btn {
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    /* Eased multi-stop radial gallery lighting (no hard gradient edges) */
+    .ambient-canvas {
       position: fixed;
-      top: -60px;
-      left: 24px;
-      z-index: 200;
-      background: var(--ink);
-      color: #fff;
-      padding: 10px 16px;
-      border-radius: var(--radius);
-      font-size: 14px;
-      font-weight: 600;
-      text-decoration: none;
-      transition: top 160ms var(--ease);
-    }
-    .skip-link:focus { top: 16px; }
-
-    :focus-visible {
-      outline: 2px solid var(--accent);
-      outline-offset: 3px;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
     }
 
-    /* Equal Left & Right Content Edges */
-    .wrap {
-      width: 100%;
-      max-width: var(--wrap);
-      margin: 0 auto;
-      padding: 0 32px;
+    .light-cone-warm {
+      position: absolute;
+      top: -28%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(1280px, 140vw);
+      height: 760px;
+      background: radial-gradient(
+        ellipse 62% 54% at 50% 24%,
+        rgba(226, 93, 54, 0.17) 0%,
+        rgba(226, 93, 54, 0.11) 22%,
+        rgba(204, 168, 112, 0.06) 46%,
+        rgba(204, 168, 112, 0.02) 70%,
+        rgba(11, 11, 13, 0) 100%
+      );
     }
 
-    /* Header / Nav */
-    .site-header {
+    .light-cone-brass {
+      position: absolute;
+      bottom: -24%;
+      right: -12%;
+      width: 820px;
+      height: 640px;
+      background: radial-gradient(
+        circle at 60% 60%,
+        rgba(204, 168, 112, 0.10) 0%,
+        rgba(204, 168, 112, 0.05) 32%,
+        rgba(204, 168, 112, 0.015) 62%,
+        rgba(11, 11, 13, 0) 100%
+      );
+    }
+
+    /* Subtle film grain */
+    .film-grain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.035;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* Floating translucent navigation */
+    .nav-wrap {
       position: sticky;
-      top: 0;
-      z-index: 100;
-      height: 68px;
-      background: rgba(247, 246, 242, 0.90);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
+      top: 16px;
+      z-index: 40;
       display: flex;
-      align-items: center;
+      justify-content: center;
+      padding: 0 20px;
+      pointer-events: none;
     }
 
-    .nav-inner {
+    .nav-pill {
+      pointer-events: auto;
+      width: 100%;
+      max-width: 1080px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 24px;
+      gap: 16px;
+      padding: 10px 14px 10px 18px;
+      border-radius: 999px;
+      background: rgba(18, 18, 22, 0.68);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border: 1px solid var(--border);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.06);
     }
 
     .brand {
@@ -109,892 +156,1010 @@
       align-items: center;
       gap: 10px;
       text-decoration: none;
-      color: var(--ink);
-      font-weight: 700;
-      font-size: 16px;
-      letter-spacing: -0.02em;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      font-size: 14px;
+      flex-shrink: 0;
     }
 
     .brand-mark {
-      width: 24px;
-      height: 24px;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: linear-gradient(145deg, var(--terracotta), #A83A1B);
       display: grid;
       place-items: center;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      flex-shrink: 0;
     }
 
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 28px;
-      list-style: none;
+      gap: 24px;
+      font-size: 13px;
+      color: var(--text-muted);
     }
 
     .nav-links a {
-      position: relative;
       text-decoration: none;
-      color: var(--ink-muted);
-      font-size: 14px;
+      transition: color 150ms ease;
+    }
+
+    .nav-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: rgba(255, 255, 255, 0.06);
+      font-size: 13px;
       font-weight: 500;
-      padding: 8px 0;
-      transition: color 180ms var(--ease);
-    }
-
-    .nav-links a::after {
-      content: "";
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 4px;
-      height: 1.5px;
-      background: var(--ink);
-      transform: scaleX(0);
-      transform-origin: left;
-      transition: transform 220ms var(--ease);
-    }
-
-    .nav-links a:hover { color: var(--ink); }
-    .nav-links a:hover::after { transform: scaleX(1); }
-
-    .nav-actions {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    /* One Button System (solid + outline, step on hover, press on click) */
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      min-height: 44px;
-      padding: 0 20px;
-      border-radius: var(--radius);
-      font-family: inherit;
-      font-size: 14px;
-      font-weight: 600;
-      text-decoration: none;
       cursor: pointer;
-      border: 1px solid transparent;
-      transition: transform 140ms var(--ease), background 160ms var(--ease), border-color 160ms var(--ease), color 160ms var(--ease);
+      text-decoration: none;
+      transition: transform 140ms var(--ease-out), background-color 150ms ease, border-color 150ms ease;
+      flex-shrink: 0;
     }
 
-    .btn-primary {
-      background: var(--ink);
-      color: #FFFFFF;
-    }
-    .btn-primary:hover {
-      background: var(--accent);
-      transform: translateY(-1px);
-    }
-    .btn-primary:active {
-      transform: translateY(1px);
+    .nav-cta:active {
+      transform: scale(0.97);
     }
 
-    .btn-secondary {
-      background: transparent;
-      color: var(--ink);
-      border-color: var(--border-strong);
-    }
-    .btn-secondary:hover {
-      border-color: var(--ink);
-      background: var(--surface);
-      transform: translateY(-1px);
-    }
-    .btn-secondary:active {
-      transform: translateY(1px);
+    @media (hover: hover) and (pointer: fine) {
+      .nav-links a:hover {
+        color: var(--text);
+      }
+      .nav-cta:hover {
+        background: rgba(255, 255, 255, 0.11);
+        border-color: rgba(255, 255, 255, 0.22);
+      }
     }
 
-    .btn-light {
-      background: #FFFFFF;
-      color: var(--ink);
-    }
-    .btn-light:hover {
-      background: var(--accent);
-      color: #FFFFFF;
-      transform: translateY(-1px);
-    }
-    .btn-light:active {
-      transform: translateY(1px);
+    /* Main container */
+    main {
+      position: relative;
+      z-index: 2;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 64px 20px 120px;
     }
 
-    /* Hero Entrance Animation (once on load) */
-    @keyframes enterUp {
-      from { opacity: 0; transform: translateY(16px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-
-    [data-enter] .e-1 { animation: enterUp 520ms var(--ease) 40ms both; }
-    [data-enter] .e-2 { animation: enterUp 560ms var(--ease) 120ms both; }
-    [data-enter] .e-3 { animation: enterUp 600ms var(--ease) 200ms both; }
-
-    @media (prefers-reduced-motion: reduce) {
-      [data-enter] .e-1, [data-enter] .e-2, [data-enter] .e-3 { animation: none !important; }
-      .pulse-dot { animation: none !important; }
-    }
-
-    /* Section Rhythm: One Section Per Screen */
-    main > section {
-      min-height: calc(100svh - 68px);
-      display: flex;
-      align-items: center;
-      padding: 64px 0;
-      border-bottom: 1px solid var(--border);
-    }
-
-    /* Screen 1: Hero */
+    /* Hero section */
     .hero {
-      padding: 48px 0 56px;
-    }
-
-    .hero-grid {
       display: grid;
-      grid-template-columns: 1fr 1.18fr;
-      gap: 48px;
-      align-items: center;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 44px;
+      align-items: start;
     }
 
-    .kicker {
+    .hero-header {
+      max-width: 720px;
+      animation: hero-enter 560ms var(--ease-out) both;
+    }
+
+    @keyframes hero-enter {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .eyebrow {
       display: inline-flex;
       align-items: center;
       gap: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
       font-family: var(--font-mono);
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--accent);
+      font-size: 11px;
       letter-spacing: 0.04em;
       text-transform: uppercase;
-      margin-bottom: 16px;
+      color: var(--brass);
+      margin-bottom: 22px;
     }
 
-    .kicker-dot {
-      width: 7px;
-      height: 7px;
+    .eyebrow-dot {
+      width: 6px;
+      height: 6px;
       border-radius: 50%;
-      background: var(--accent);
+      background: var(--terracotta);
+      box-shadow: 0 0 10px var(--terracotta);
     }
 
     h1 {
-      font-size: clamp(34px, 4.1vw, 52px);
-      line-height: 1.12;
-      font-weight: 700;
-      letter-spacing: -0.03em;
-      margin-bottom: 20px;
+      margin: 0 0 20px;
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: clamp(46px, 7.2vw, 80px);
+      line-height: 0.98;
+      letter-spacing: -0.025em;
+      color: var(--text);
     }
 
-    .hero-lead {
-      font-size: 16.5px;
-      color: var(--ink-muted);
-      max-width: 480px;
-      margin-bottom: 24px;
+    h1 em {
+      font-style: italic;
+      color: var(--brass);
     }
 
-    .hard-fact {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      padding: 8px 14px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      font-family: var(--font-mono);
-      font-size: 12.5px;
-      color: var(--ink);
-      margin-bottom: 28px;
+    .hero-sub {
+      margin: 0 0 28px;
+      max-width: 56ch;
+      font-size: 16px;
+      line-height: 1.6;
+      color: var(--text-muted);
     }
-
-    .hard-fact strong { color: var(--accent); font-weight: 700; }
 
     .hero-actions {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 12px;
-      flex-wrap: wrap;
     }
 
-    /* Real Product UI in app-frame (Code Diff Review Tool) */
-    .app-frame {
-      background: var(--surface);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-lg);
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 44px;
+      padding: 0 20px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: var(--text);
+      color: #0B0B0D;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 140ms var(--ease-out), opacity 150ms ease;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 44px;
+      padding: 0 18px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 140ms var(--ease-out), background-color 150ms ease, border-color 150ms ease;
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.97);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .btn-primary:hover {
+        opacity: 0.92;
+      }
+      .btn-secondary:hover {
+        background: rgba(255, 255, 255, 0.07);
+        border-color: var(--border-strong);
+      }
+    }
+
+    /* Interactive Diff Studio */
+    .studio-frame {
+      position: relative;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      box-shadow:
+        0 32px 80px rgba(0, 0, 0, 0.56),
+        inset 0 1px 0 rgba(255, 255, 255, 0.07);
       overflow: hidden;
-      box-shadow: 0 20px 50px rgba(17, 19, 21, 0.08);
+      animation: studio-enter 640ms 80ms var(--ease-out) both;
     }
 
-    .app-chrome {
+    @keyframes studio-enter {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .studio-topbar {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      padding: 12px 16px;
-      background: var(--surface-muted);
+      gap: 12px;
+      padding: 14px 18px;
       border-bottom: 1px solid var(--border);
-      font-family: var(--font-mono);
-      font-size: 12px;
-      color: var(--ink-muted);
+      background: rgba(255, 255, 255, 0.02);
     }
 
-    .chrome-left {
+    .pr-meta {
       display: flex;
       align-items: center;
       gap: 10px;
+      min-width: 0;
+      font-size: 13px;
     }
 
-    .pr-tag {
-      background: var(--ink);
-      color: #fff;
-      padding: 2px 7px;
-      border-radius: 4px;
+    .pr-badge {
+      font-family: var(--font-mono);
       font-size: 11px;
-      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--terracotta-soft);
+      color: #FF9473;
+      border: 1px solid rgba(226, 93, 54, 0.28);
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
     }
 
-    .diff-body {
+    .pr-title {
+      font-weight: 500;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Seamless clip-path pill tabs */
+    .tabs-shell {
+      position: relative;
+      display: inline-grid;
+      padding: 3px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+    }
+
+    .tabs-row {
+      grid-area: 1 / 1;
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .tabs-row--active {
+      background: var(--text);
+      border-radius: 999px;
+      pointer-events: none;
+      clip-path: inset(0 66.6% 0 0 round 999px);
+      transition: clip-path 250ms var(--ease-in-out);
+    }
+
+    .tab-btn {
+      position: relative;
+      border: 0;
+      background: transparent;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.2;
+      color: var(--text-muted);
+      cursor: pointer;
+      min-height: 30px;
+      transition: color 150ms ease;
+    }
+
+    .tabs-row--active .tab-btn {
+      color: #0B0B0D;
+      font-weight: 500;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .tabs-row--base .tab-btn:hover {
+        color: var(--text);
+      }
+    }
+
+    /* Code diff viewport with subtle 2px blur crossfade */
+    .diff-viewport {
+      position: relative;
+      padding: 18px 0;
+      min-height: 292px;
+      overflow-x: auto;
       font-family: var(--font-mono);
       font-size: 12.5px;
-      line-height: 1.75;
+      line-height: 1.65;
+      font-variant-numeric: tabular-nums;
+      transition: opacity 180ms var(--ease-out), filter 180ms var(--ease-out);
+    }
+
+    .diff-viewport.is-switching {
+      opacity: 0.25;
+      filter: blur(2px);
     }
 
     .diff-line {
       display: grid;
-      grid-template-columns: 36px 20px 1fr;
-      padding: 2px 14px;
+      grid-template-columns: 46px 46px 22px minmax(0, 1fr);
+      padding: 1px 18px;
       white-space: pre;
-      overflow-x: auto;
     }
 
-    .diff-ln { color: var(--ink-subtle); user-select: none; }
-    .diff-del { background: var(--diff-del-bg); color: var(--diff-del-ink); }
-    .diff-add { background: var(--diff-add-bg); color: var(--diff-add-ink); }
+    .diff-line--del {
+      background: var(--rose-soft);
+      color: #FECDD3;
+    }
 
-    .diff-review-bar {
-      padding: 14px 16px;
-      background: var(--bg);
-      border-top: 1px solid var(--border);
+    .diff-line--add {
+      background: var(--emerald-soft);
+      color: #DCFCE7;
+    }
+
+    .ln {
+      color: var(--text-dim);
+      user-select: none;
+      text-align: right;
+      padding-right: 12px;
+    }
+
+    .sig {
+      user-select: none;
+      text-align: center;
+      color: var(--text-dim);
+    }
+
+    .diff-line--del .sig { color: var(--rose); }
+    .diff-line--add .sig { color: var(--emerald); }
+
+    /* Studio action bar */
+    .studio-footer {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
       flex-wrap: wrap;
-    }
-
-    .diff-status {
-      font-size: 13px;
-      color: var(--ink-muted);
-    }
-
-    .diff-status strong { color: var(--ink); }
-
-    .diff-controls {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .mini-btn {
-      min-height: 36px;
-      padding: 0 14px;
-      font-size: 12.5px;
-    }
-
-    /* Section 2: Pipeline Diagram + Capabilities */
-    .sec-head {
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 24px;
-      margin-bottom: 36px;
-    }
-
-    h2 {
-      font-size: clamp(26px, 3vw, 38px);
-      line-height: 1.18;
-      font-weight: 700;
-      letter-spacing: -0.025em;
-    }
-
-    .sec-sub {
-      color: var(--ink-muted);
-      font-size: 15.5px;
-      max-width: 440px;
-    }
-
-    .diagram-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 24px;
-      margin-bottom: 24px;
-    }
-
-    .diagram-bar {
-      display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 16px;
-      font-size: 13px;
-      color: var(--ink-muted);
+      gap: 14px;
+      padding: 14px 18px;
+      border-top: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.02);
     }
 
-    .pause-btn {
-      min-height: 32px;
-      padding: 0 12px;
-      font-size: 12px;
-      background: var(--surface-muted);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      color: var(--ink);
-      cursor: pointer;
-    }
-
-    .pause-btn:hover { border-color: var(--ink); }
-
-    .pulse-dot {
-      animation: pulseTravel 3.2s linear infinite;
-    }
-
-    body.paused .pulse-dot {
-      animation-play-state: paused;
-    }
-
-    @keyframes pulseTravel {
-      0%   { offset-distance: 0%; opacity: 0; }
-      10%  { opacity: 1; }
-      90%  { opacity: 1; }
-      100% { offset-distance: 100%; opacity: 0; }
-    }
-
-    .card-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 20px;
-    }
-
-    .feature-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 24px;
-      transition: transform 180ms var(--ease), border-color 180ms var(--ease);
-    }
-
-    .feature-card:hover {
-      transform: translateY(-2px);
-      border-color: var(--ink);
-    }
-
-    .card-index {
+    .diff-stats {
+      display: flex;
+      align-items: center;
+      gap: 14px;
       font-family: var(--font-mono);
       font-size: 12px;
-      color: var(--accent);
-      font-weight: 700;
-      margin-bottom: 12px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
     }
 
-    .feature-card h3 {
-      font-size: 17px;
-      font-weight: 650;
-      margin-bottom: 8px;
-    }
+    .stat-add { color: var(--emerald); }
+    .stat-del { color: var(--rose); }
 
-    .feature-card p {
-      font-size: 14.5px;
-      color: var(--ink-muted);
-    }
-
-    /* Section 3: Contrasting Dark Band (Typographic Moment + Live Queue Cycle) */
-    .dark-band {
-      background: var(--dark-bg);
-      color: var(--dark-ink);
-      border-bottom-color: var(--dark-border);
-    }
-
-    .dark-grid {
-      display: grid;
-      grid-template-columns: 1.1fr 0.9fr;
-      gap: 56px;
+    .studio-controls {
+      display: flex;
+      flex-wrap: wrap;
       align-items: center;
+      gap: 10px;
     }
 
-    .statement {
-      font-size: clamp(28px, 3.4vw, 44px);
-      line-height: 1.24;
-      font-weight: 650;
-      letter-spacing: -0.025em;
+    /* Zero-layout-shift inline-grid state button */
+    .btn-accept {
+      display: inline-grid;
+      place-items: center;
+      height: 40px;
+      padding: 0 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: rgba(255, 255, 255, 0.04);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: transform 130ms var(--ease-out), background-color 150ms ease, border-color 150ms ease, color 150ms ease;
     }
 
-    .statement .dim {
-      color: var(--dark-muted);
-      transition: color 360ms var(--ease);
+    .btn-accept:active {
+      transform: scale(0.97);
     }
 
-    .statement .lit {
-      color: var(--dark-ink);
+    .btn-accept[data-accepted="true"] {
+      background: var(--emerald-soft);
+      border-color: rgba(74, 222, 128, 0.38);
+      color: #86EFAC;
     }
 
-    .statement .accent-word {
-      color: #F26B4B;
+    .btn-accept-label {
+      grid-area: 1 / 1;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: opacity 150ms var(--ease-out), filter 150ms var(--ease-out);
     }
 
-    .queue-panel {
-      background: var(--dark-surface);
-      border: 1px solid var(--dark-border);
-      border-radius: var(--radius-lg);
-      padding: 22px;
+    .btn-accept[data-accepted="false"] .label-accepted,
+    .btn-accept[data-accepted="true"] .label-idle {
+      opacity: 0;
+      filter: blur(2px);
+      visibility: hidden;
+    }
+
+    /* Asymmetric Hold-to-Merge button */
+    .btn-hold {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 40px;
+      padding: 0 18px;
+      border-radius: 10px;
+      border: 1px solid rgba(226, 93, 54, 0.45);
+      background: rgba(226, 93, 54, 0.14);
+      color: #FFD6C9;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      overflow: hidden;
+      transition: transform 130ms var(--ease-out), border-color 150ms ease;
+    }
+
+    .btn-hold:active {
+      transform: scale(0.97);
+    }
+
+    .btn-hold-fill {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, var(--terracotta), #F07B55);
+      clip-path: inset(0 100% 0 0);
+      transition: clip-path 200ms var(--ease-out);
+      pointer-events: none;
+    }
+
+    .btn-hold.is-holding .btn-hold-fill {
+      clip-path: inset(0 0 0 0);
+      transition: clip-path 1200ms linear;
+    }
+
+    .btn-hold.is-merged {
+      border-color: rgba(74, 222, 128, 0.45);
+      background: var(--emerald-soft);
+      color: #DCFCE7;
+    }
+
+    .btn-hold.is-merged .btn-hold-fill {
+      opacity: 0;
+    }
+
+    .btn-hold-text {
+      position: relative;
+      z-index: 1;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    /* Architectural pillars */
+    .section-grid {
+      margin-top: 72px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .pillar-card {
+      padding: 24px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.02);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 180ms ease, background-color 180ms ease;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .pillar-card:hover {
+        border-color: var(--border-strong);
+        background: rgba(255, 255, 255, 0.035);
+      }
+    }
+
+    .pillar-num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--brass);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pillar-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+    }
+
+    .pillar-desc {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    /* Queue strip */
+    .queue-section {
+      margin-top: 72px;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.02);
+      padding: 24px;
     }
 
     .queue-head {
       display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
       justify-content: space-between;
-      align-items: center;
-      padding-bottom: 14px;
-      border-bottom: 1px solid var(--dark-border);
-      margin-bottom: 14px;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .queue-head h2 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: 28px;
+      letter-spacing: -0.02em;
+    }
+
+    .queue-sub {
       font-family: var(--font-mono);
       font-size: 12px;
-      color: var(--dark-muted);
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
     }
 
-    .queue-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 12px 14px;
-      border-radius: var(--radius);
-      border: 1px solid transparent;
-      margin-bottom: 8px;
-      font-family: var(--font-mono);
-      font-size: 12.5px;
-      transition: background 240ms var(--ease), border-color 240ms var(--ease);
-    }
-
-    .queue-item.active {
-      background: rgba(217, 72, 38, 0.12);
-      border-color: rgba(242, 107, 75, 0.45);
-    }
-
-    .q-badge {
-      font-size: 11px;
-      padding: 2px 8px;
-      border-radius: 4px;
-      background: #252A30;
-      color: var(--dark-muted);
-    }
-
-    .queue-item.active .q-badge {
-      background: #D94826;
-      color: #FFFFFF;
-    }
-
-    /* Section 4: Close & Trial Form */
-    .close-band {
-      min-height: 76svh;
-    }
-
-    .close-grid {
+    .queue-list {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 56px;
-      align-items: center;
+      gap: 10px;
     }
 
-    .trial-form {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 28px;
-    }
-
-    .field {
-      margin-bottom: 16px;
-    }
-
-    .field label {
-      display: block;
-      font-size: 13px;
-      font-weight: 600;
-      margin-bottom: 6px;
-    }
-
-    .field input {
-      width: 100%;
-      min-height: 44px;
-      padding: 0 14px;
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius);
-      font-family: inherit;
-      font-size: 14.5px;
-      background: var(--bg);
-      color: var(--ink);
-    }
-
-    .field input:focus {
-      outline: none;
-      border-color: var(--accent);
-      background: var(--surface);
-    }
-
-    .field-msg {
-      font-size: 12.5px;
-      margin-top: 6px;
-      min-height: 18px;
-      color: var(--accent);
-    }
-
-    .form-note {
-      font-size: 12.5px;
-      color: var(--ink-subtle);
-      margin-top: 12px;
-    }
-
-    /* Footer */
-    footer {
-      background: var(--bg);
-      padding: 36px 0;
-      font-size: 13px;
-      color: var(--ink-muted);
-    }
-
-    .footer-inner {
+    .queue-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 20px;
-      flex-wrap: wrap;
+      gap: 16px;
+      padding: 13px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(15, 15, 19, 0.65);
     }
 
-    .footer-links {
+    .queue-row-main {
       display: flex;
-      gap: 20px;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
     }
 
-    .footer-links a {
-      color: var(--ink-muted);
-      text-decoration: none;
+    .queue-status {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
     }
 
-    .footer-links a:hover { color: var(--ink); }
+    .queue-status--running {
+      background: var(--brass);
+      box-shadow: 0 0 10px rgba(204, 168, 112, 0.7);
+    }
 
-    /* Responsive (1024, 768, 390) */
-    @media (max-width: 960px) {
-      .hero-grid, .dark-grid, .close-grid { grid-template-columns: 1fr; gap: 32px; }
-      .card-row { grid-template-columns: 1fr; }
-      .sec-head { flex-direction: column; align-items: flex-start; }
+    .queue-status--ready {
+      background: var(--emerald);
+      box-shadow: 0 0 10px rgba(74, 222, 128, 0.55);
+    }
+
+    .queue-name {
+      font-size: 13.5px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .queue-meta {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    /* Sonner-style interruptible toast */
+    .toast-region {
+      position: fixed;
+      left: 50%;
+      bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%);
+      z-index: 60;
+      pointer-events: none;
+      width: min(400px, calc(100vw - 32px));
+    }
+
+    .toast {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--border-strong);
+      background: rgba(22, 22, 26, 0.92);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.55);
+      font-size: 13px;
+      opacity: 0;
+      transform: translateY(16px) scale(0.96);
+      transition: transform 400ms ease, opacity 320ms var(--ease-out);
+      cursor: pointer;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .toast-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .toast-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald);
+      flex-shrink: 0;
+    }
+
+    .toast-dismiss {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 780px) {
       .nav-links { display: none; }
+      .section-grid { grid-template-columns: minmax(0, 1fr); }
+      main { padding-top: 40px; }
+      .diff-line { grid-template-columns: 34px 34px 18px minmax(0, 1fr); padding: 1px 12px; }
     }
 
-    @media (max-width: 520px) {
-      .wrap { padding: 0 20px; }
-      .hero-actions .btn, .trial-form .btn { width: 100%; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+      html { scroll-behavior: auto; }
+    }
+
+    @media (prefers-reduced-transparency: reduce) {
+      .nav-pill, .studio-frame, .toast {
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+        background: #141418;
+      }
     }
   </style>
 </head>
 <body>
-  <!-- deal: kind=software, palette=warm-paper-ink-vermilion, hero=split-app-frame, rhythm=dark-band, buttons=solid-sharp -->
-  <a class="skip-link" href="#main">跳至正文</a>
+  <div class="ambient-canvas" aria-hidden="true">
+    <div class="light-cone-warm"></div>
+    <div class="light-cone-brass"></div>
+  </div>
+  <div class="film-grain" aria-hidden="true"></div>
 
-  <header class="site-header">
-    <div class="wrap nav-inner">
+  <header class="nav-wrap">
+    <nav class="nav-pill" aria-label="Primary">
       <a class="brand" href="#top">
         <span class="brand-mark" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
-            <rect x="1.5" y="1.5" width="19" height="19" rx="4" stroke="#111315" stroke-width="2"/>
-            <path d="M6 11H16M11 6V16" stroke="#D94826" stroke-width="2" stroke-linecap="square"/>
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+            <path d="M2.5 9.5L9.5 2.5M9.5 2.5H4.5M9.5 2.5V7.5" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </span>
-        Patchline
+        <span>Patchline</span>
       </a>
-
-      <nav aria-label="主导航">
-        <ul class="nav-links">
-          <li><a href="#workflow">审查流水线</a></li>
-          <li><a href="#queue">合并队列</a></li>
-          <li><a href="#trial">开始试用</a></li>
-        </ul>
-      </nav>
-
-      <div class="nav-actions">
-        <a class="btn btn-primary" href="#trial">开始免费试用</a>
+      <div class="nav-links">
+        <a href="#studio">Diff Studio</a>
+        <a href="#craft">Craft</a>
+        <a href="#queue">Merge Queue</a>
       </div>
-    </div>
+      <a class="nav-cta" href="#studio">Inspect PR #418</a>
+    </nav>
   </header>
 
-  <main id="main">
-    <!-- Screen 1: Hero -->
-    <section id="top" class="hero" data-enter>
-      <div class="wrap hero-grid">
-        <div>
-          <div class="kicker e-1"><span class="kicker-dot"></span>面向研发团队的代码评审工具</div>
-          <h1 class="e-1">把代码差异审查与主干合并收拢到同一视图</h1>
-          <p class="hero-lead e-2">Patchline 按函数语义自动拆分 Pull Request 变更，直接在红绿 Diff 上验证单测与冲突，让每一次合入都可预期。</p>
-          <div class="hard-fact e-2">
-            <span>平均合入等待</span>
-            <strong>18 分钟 → 4 分钟</strong>
-            <span>· 支持 GitHub / GitLab</span>
-          </div>
-          <div class="hero-actions e-3">
-            <a class="btn btn-primary" href="#trial">开始免费试用</a>
-            <a class="btn btn-secondary" href="#workflow">查看流水线结构</a>
-          </div>
+  <main id="top">
+    <section class="hero">
+      <div class="hero-header">
+        <div class="eyebrow">
+          <span class="eyebrow-dot" aria-hidden="true"></span>
+          <span>Release 2.4 · Zero-jank review engine</span>
         </div>
+        <h1>Review code at the <em>speed of thought.</em></h1>
+        <p class="hero-sub">
+          An obsidian workspace for high-signal diffs, deterministic merge queues, and tactile approvals. Built so every keystroke, transition, and merge feels calm and immediate.
+        </p>
+        <div class="hero-actions">
+          <a class="btn-primary" href="#studio">Open live diff</a>
+          <a class="btn-secondary" href="#queue">View queue · 3 active</a>
+        </div>
+      </div>
 
-        <div class="app-frame e-3" aria-label="交互式代码差异评审预览">
-          <div class="app-chrome">
-            <div class="chrome-left">
-              <span class="pr-tag">PR #418</span>
-              <span>src/queue/retry.ts</span>
+      <section id="studio" class="studio-frame" aria-label="Interactive Diff Studio">
+        <div class="studio-topbar">
+          <div class="pr-meta">
+            <span class="pr-badge">#418</span>
+            <span class="pr-title">feat(queue): bounded backoff with advisory lock</span>
+          </div>
+
+          <div class="tabs-shell" role="tablist" aria-label="Changed files">
+            <div class="tabs-row tabs-row--base">
+              <button class="tab-btn" role="tab" aria-selected="true" data-file="retry" data-index="0">retry.ts</button>
+              <button class="tab-btn" role="tab" aria-selected="false" data-file="queue" data-index="1">queue.ts</button>
+              <button class="tab-btn" role="tab" aria-selected="false" data-file="lock" data-index="2">lock.ts</button>
             </div>
-            <span id="diffBadge">待审查 · +4 −2</span>
-          </div>
-
-          <div class="diff-body" role="region" aria-label="代码差异内容">
-            <div class="diff-line"><span class="diff-ln">41</span><span> </span><span>export async function enqueuePatch(id: string) {</span></div>
-            <div class="diff-line diff-del"><span class="diff-ln">42</span><span>-</span><span>  const lock = await acquireLock(id);</span></div>
-            <div class="diff-line diff-del"><span class="diff-ln">43</span><span>-</span><span>  return runChecks(id, lock);</span></div>
-            <div class="diff-line diff-add"><span class="diff-ln">42</span><span>+</span><span>  const lock = await acquireLock(id, { ttlMs: 30_000 });</span></div>
-            <div class="diff-line diff-add"><span class="diff-ln">43</span><span>+</span><span>  try {</span></div>
-            <div class="diff-line diff-add"><span class="diff-ln">44</span><span>+</span><span>    return await runChecks(id, lock);</span></div>
-            <div class="diff-line diff-add"><span class="diff-ln">45</span><span>+</span><span>  } finally { await lock.release(); }</span></div>
-            <div class="diff-line"><span class="diff-ln">46</span><span> </span><span>}</span></div>
-          </div>
-
-          <div class="diff-review-bar">
-            <div class="diff-status" id="diffStatus">检查项：<strong>单元测试 142/142 通过</strong></div>
-            <div class="diff-controls">
-              <button type="button" class="btn btn-secondary mini-btn" id="btnRequestChange">退回修改</button>
-              <button type="button" class="btn btn-primary mini-btn" id="btnAcceptDiff">接受此修改</button>
+            <div class="tabs-row tabs-row--active" aria-hidden="true" id="tabsActiveLayer">
+              <span class="tab-btn">retry.ts</span>
+              <span class="tab-btn">queue.ts</span>
+              <span class="tab-btn">lock.ts</span>
             </div>
           </div>
         </div>
-      </div>
+
+        <div class="diff-viewport" id="diffViewport" role="tabpanel"></div>
+
+        <div class="studio-footer">
+          <div class="diff-stats" id="diffStats">
+            <span class="stat-add">+14</span>
+            <span class="stat-del">-6</span>
+            <span>3 files · 98.4% coverage</span>
+          </div>
+
+          <div class="studio-controls">
+            <button class="btn-accept" id="acceptBtn" type="button" data-accepted="false">
+              <span class="btn-accept-label label-idle">Accept diff</span>
+              <span class="btn-accept-label label-accepted">Accepted · Ready</span>
+            </button>
+
+            <button class="btn-hold" id="holdBtn" type="button" aria-label="Hold to merge pull request">
+              <span class="btn-hold-fill" aria-hidden="true"></span>
+              <span class="btn-hold-text" id="holdBtnText">Hold to merge</span>
+            </button>
+          </div>
+        </div>
+      </section>
     </section>
 
-    <!-- Screen 2: Diagram Card + 3 Core Capabilities -->
-    <section id="workflow">
-      <div class="wrap">
-        <div class="sec-head">
-          <h2>一条输入，三条并行验证轨道</h2>
-          <p class="sec-sub">提交进入队列后，语义拆分、门禁检查与合并预演同时运行，不互相阻塞。</p>
-        </div>
-
-        <div class="diagram-card">
-          <div class="diagram-bar">
-            <span>合并前并行验证拓扑</span>
-            <button type="button" class="pause-btn" id="btnPauseMotion" aria-pressed="false">暂停脉冲</button>
-          </div>
-          <svg viewBox="0 0 1060 220" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="PR 提交经核心调度器进入三条并行验证轨道并汇入主干">
-            <defs>
-              <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-                <path d="M1 1.5L9 5L1 8.5Z" fill="#767E87"/>
-              </marker>
-            </defs>
-
-            <!-- Paths -->
-            <path id="p1" d="M 186 110 L 292 110" fill="none" stroke="#BFC4CC" stroke-width="1.8" marker-end="url(#arrow)"/>
-            <path id="p2" d="M 472 110 L 530 110 Q 546 110 546 94 L 546 56 Q 546 40 562 40 L 620 40" fill="none" stroke="#BFC4CC" stroke-width="1.8" marker-end="url(#arrow)"/>
-            <path id="p3" d="M 472 110 L 620 110" fill="none" stroke="#D94826" stroke-width="2" marker-end="url(#arrow)"/>
-            <path id="p4" d="M 472 110 L 530 110 Q 546 110 546 126 L 546 164 Q 546 180 562 180 L 620 180" fill="none" stroke="#BFC4CC" stroke-width="1.8" marker-end="url(#arrow)"/>
-            <path id="p5" d="M 812 40 L 856 40 Q 872 40 872 56 L 872 94 Q 872 110 888 110 L 908 110" fill="none" stroke="#BFC4CC" stroke-width="1.8" marker-end="url(#arrow)"/>
-            <path id="p6" d="M 812 110 L 908 110" fill="none" stroke="#D94826" stroke-width="2" marker-end="url(#arrow)"/>
-            <path id="p7" d="M 812 180 L 856 180 Q 872 180 872 164 L 872 126 Q 872 110 888 110 L 908 110" fill="none" stroke="#BFC4CC" stroke-width="1.8" marker-end="url(#arrow)"/>
-
-            <!-- Moving Pulse Dots -->
-            <circle r="4.5" fill="#D94826" class="pulse-dot" style="offset-path: path('M 186 110 L 292 110')"/>
-            <circle r="4.5" fill="#D94826" class="pulse-dot" style="offset-path: path('M 472 110 L 620 110'); animation-delay: 0.5s"/>
-            <circle r="4.5" fill="#111315" class="pulse-dot" style="offset-path: path('M 472 110 L 530 110 Q 546 110 546 94 L 546 56 Q 546 40 562 40 L 620 40'); animation-delay: 0.9s"/>
-            <circle r="4.5" fill="#111315" class="pulse-dot" style="offset-path: path('M 472 110 L 530 110 Q 546 110 546 126 L 546 164 Q 546 180 562 180 L 620 180'); animation-delay: 1.2s"/>
-            <circle r="4.5" fill="#D94826" class="pulse-dot" style="offset-path: path('M 812 110 L 908 110'); animation-delay: 1.6s"/>
-
-            <!-- Input -->
-            <rect x="20" y="76" width="166" height="68" rx="6" fill="#F7F6F2" stroke="#111315" stroke-width="1.4"/>
-            <text x="103" y="106" text-anchor="middle" font-size="14" font-weight="700" fill="#111315">提交 Pull Request</text>
-            <text x="103" y="126" text-anchor="middle" font-size="11.5" fill="#525860">Webhook 触发</text>
-
-            <!-- Processor Hub -->
-            <rect x="296" y="70" width="176" height="80" rx="6" fill="#111315"/>
-            <text x="384" y="104" text-anchor="middle" font-size="14.5" font-weight="700" fill="#FFFFFF">Patchline 调度器</text>
-            <text x="384" y="125" text-anchor="middle" font-size="11.5" fill="#A1A8B3">依赖图与批次编排</text>
-
-            <!-- 3 Parallel Lanes -->
-            <rect x="624" y="14" width="188" height="52" rx="6" fill="#FFFFFF" stroke="#DDD9D0" stroke-width="1.4"/>
-            <text x="718" y="38" text-anchor="middle" font-size="13.5" font-weight="650" fill="#111315">语义 Diff 分块</text>
-            <text x="718" y="55" text-anchor="middle" font-size="11" fill="#525860">按调用关系折叠无关改动</text>
-
-            <rect x="624" y="84" width="188" height="52" rx="6" fill="#FCECE8" stroke="#D94826" stroke-width="1.4"/>
-            <text x="718" y="108" text-anchor="middle" font-size="13.5" font-weight="650" fill="#111315">门禁与单测验证</text>
-            <text x="718" y="125" text-anchor="middle" font-size="11" fill="#BD3A1B">覆盖率 · 类型 · 安全扫描</text>
-
-            <rect x="624" y="154" width="188" height="52" rx="6" fill="#FFFFFF" stroke="#DDD9D0" stroke-width="1.4"/>
-            <text x="718" y="178" text-anchor="middle" font-size="13.5" font-weight="650" fill="#111315">合并预演沙箱</text>
-            <text x="718" y="195" text-anchor="middle" font-size="11" fill="#525860">提前拦截主干冲突</text>
-
-            <!-- Output -->
-            <rect x="912" y="76" width="128" height="68" rx="6" fill="#111315"/>
-            <text x="976" y="106" text-anchor="middle" font-size="14" font-weight="700" fill="#FFFFFF">安全合入</text>
-            <text x="976" y="126" text-anchor="middle" font-size="11.5" fill="#A1A8B3">main 永不红灯</text>
-          </svg>
-        </div>
-
-        <div class="card-row">
-          <article class="feature-card">
-            <div class="card-index">01 / SEMANTIC DIFF</div>
-            <h3>按函数语义阅读变更</h3>
-            <p>自动把格式调整与核心逻辑改动分层呈现，评审人先看关键路径，再核对边界条件。</p>
-          </article>
-          <article class="feature-card">
-            <div class="card-index">02 / MERGE QUEUE</div>
-            <h3>预测性批次合并</h3>
-            <p>多个 PR 排队时自动并行预演组合结果，单个失败立即剔除，不连累队列里的其他提交。</p>
-          </article>
-          <article class="feature-card">
-            <div class="card-index">03 / OWNER ROUTING</div>
-            <h3>按历史上下文指派评审</h3>
-            <p>结合代码归属与最近改动记录推荐评审人，避免核心模块无人认领或重复打扰。</p>
-          </article>
-        </div>
-      </div>
+    <section id="craft" class="section-grid" aria-label="Design Engineering Principles">
+      <article class="pillar-card">
+        <span class="pillar-num">01 / CLIP-PATH TABS</span>
+        <h2 class="pillar-title">Seamless active pill</h2>
+        <p class="pillar-desc">
+          File tabs transition via a clipped duplicate layer in 250ms, keeping label contrast crisp without layout shift or subpixel jitter.
+        </p>
+      </article>
+      <article class="pillar-card">
+        <span class="pillar-num">02 / ASYMMETRIC HOLD</span>
+        <h2 class="pillar-title">Deliberate merge guard</h2>
+        <p class="pillar-desc">
+          Holding to merge fills linearly over 1.2s while you decide; releasing early snaps back in 200ms with a strong ease-out curve.
+        </p>
+      </article>
+      <article class="pillar-card">
+        <span class="pillar-num">03 / ZERO SHIFT</span>
+        <h2 class="pillar-title">Locked geometry</h2>
+        <p class="pillar-desc">
+          State-changing buttons stack labels in an inline grid and tabular figures keep metrics steady across every live queue update.
+        </p>
+      </article>
     </section>
 
-    <!-- Screen 3: Contrasting Dark Band (Typographic Moment + Cycling Queue) -->
-    <section id="queue" class="dark-band">
-      <div class="wrap dark-grid">
-        <div>
-          <h2 class="statement" id="statementMoment">
-            <span class="lit">主干分支不该靠人工喊话维持绿灯。</span>
-            <span class="dim">每一次合并请求在进入 </span><span class="accent-word">main</span><span class="dim"> 之前，都已经和最新主干完成过完整构建。</span>
-          </h2>
-        </div>
-
-        <div class="queue-panel" aria-label="合并队列轮转状态">
-          <div class="queue-head">
-            <span>LIVE MERGE QUEUE · main</span>
-            <span id="queueClock">轮转中 (3s)</span>
-          </div>
-          <div class="queue-item active" data-q="0">
-            <span>#418 fix(queue): release lock on timeout</span>
-            <span class="q-badge">验证中</span>
-          </div>
-          <div class="queue-item" data-q="1">
-            <span>#421 feat(diff): collapse generated files</span>
-            <span class="q-badge">排队中</span>
-          </div>
-          <div class="queue-item" data-q="2">
-            <span>#424 refactor(hook): dedupe webhook retry</span>
-            <span class="q-badge">等待批次</span>
-          </div>
-        </div>
+    <section id="queue" class="queue-section" aria-label="Live Merge Queue">
+      <div class="queue-head">
+        <h2>Merge Queue</h2>
+        <span class="queue-sub">main · 3 trains · avg 42s</span>
       </div>
-    </section>
-
-    <!-- Screen 4: Close & Trial Form -->
-    <section id="trial" class="close-band">
-      <div class="wrap close-grid">
-        <div>
-          <div class="kicker"><span class="kicker-dot"></span>五分钟接入现有仓库</div>
-          <h2>先在任意一个公开或私有仓库试跑一周</h2>
-          <p class="hero-lead" style="margin-top: 16px;">无需迁移代码托管平台，安装 GitHub App 后自动同步分支保护规则，随时可一键停用。</p>
+      <div class="queue-list">
+        <div class="queue-row">
+          <div class="queue-row-main">
+            <span class="queue-status queue-status--ready" aria-hidden="true"></span>
+            <span class="queue-name">#416 · perf(diff): stream hunk tokenizer off main thread</span>
+          </div>
+          <span class="queue-meta">00:38 · checks passed</span>
         </div>
-
-        <form class="trial-form" id="trialForm" novalidate>
-          <div class="field">
-            <label for="workEmail">工作邮箱</label>
-            <input id="workEmail" name="email" type="email" autocomplete="email" placeholder="you@company.example" required />
-            <div class="field-msg" id="emailMsg" role="alert"></div>
+        <div class="queue-row">
+          <div class="queue-row-main">
+            <span class="queue-status queue-status--running" aria-hidden="true"></span>
+            <span class="queue-name">#417 · fix(auth): rotate session key on workspace switch</span>
           </div>
-          <div class="field">
-            <label for="repoName">首个接入仓库（选填）</label>
-            <input id="repoName" name="repo" type="text" placeholder="org/core-service" />
+          <span class="queue-meta">00:19 · running e2e</span>
+        </div>
+        <div class="queue-row">
+          <div class="queue-row-main">
+            <span class="queue-status queue-status--running" aria-hidden="true"></span>
+            <span class="queue-name">#418 · feat(queue): bounded backoff with advisory lock</span>
           </div>
-          <button type="submit" class="btn btn-primary" style="width: 100%;">申请 14 天团队试用</button>
-          <p class="form-note" id="formNote">示例演示表单，不会向外发送真实请求。联系地址：hello@patchline.example</p>
-        </form>
+          <span class="queue-meta" id="queue418Status">awaiting merge</span>
+        </div>
       </div>
     </section>
   </main>
 
-  <footer>
-    <div class="wrap footer-inner">
-      <span>© 2026 Patchline · 海淀中关村西区 · 联系方式 hello@patchline.example</span>
-      <div class="footer-links">
-        <a href="#workflow">审查流水线</a>
-        <a href="#queue">合并队列</a>
-        <a href="#trial">开始试用</a>
+  <div class="toast-region" aria-live="polite">
+    <div class="toast" id="mergeToast" role="status">
+      <div class="toast-left">
+        <span class="toast-dot" aria-hidden="true"></span>
+        <span>PR #418 queued for <strong>main</strong></span>
       </div>
+      <span class="toast-dismiss">Dismiss</span>
     </div>
-  </footer>
+  </div>
 
   <script>
-    // Interactive Diff Buttons
-    const diffBadge = document.getElementById('diffBadge');
-    const diffStatus = document.getElementById('diffStatus');
-    document.getElementById('btnAcceptDiff').addEventListener('click', () => {
-      diffBadge.textContent = '已批准 · 进入队列';
-      diffBadge.style.color = '#116336';
-      diffStatus.innerHTML = '状态：<strong>已接受修改，正在并入 main 预演批次</strong>';
-    });
-    document.getElementById('btnRequestChange').addEventListener('click', () => {
-      diffBadge.textContent = '已退回修改';
-      diffBadge.style.color = '#A61D24';
-      diffStatus.innerHTML = '状态：<strong>已附行级批注并通知作者修订</strong>';
-    });
-
-    // Pause / Resume Motion Control (Rule: anything moving past 5s has a pause button)
-    const btnPause = document.getElementById('btnPauseMotion');
-    let paused = false;
-    btnPause.addEventListener('click', () => {
-      paused = !paused;
-      document.body.classList.toggle('paused', paused);
-      btnPause.setAttribute('aria-pressed', String(paused));
-      btnPause.textContent = paused ? '恢复脉冲' : '暂停脉冲';
-      document.getElementById('queueClock').textContent = paused ? '已暂停' : '轮转中 (3s)';
-    });
-
-    // 3s Queue Card Loop (restarts on hover)
-    const items = Array.from(document.querySelectorAll('.queue-item'));
-    let qIdx = 0;
-    const badges = ['验证中', '排队中', '等待批次'];
-    function renderQueue() {
-      items.forEach((el, idx) => {
-        const isActive = idx === qIdx;
-        el.classList.toggle('active', isActive);
-        el.querySelector('.q-badge').textContent = isActive ? '验证中' : badges[(idx + 1) % 3];
-      });
-    }
-    let qTimer = setInterval(() => {
-      if (paused) return;
-      qIdx = (qIdx + 1) % items.length;
-      renderQueue();
-    }, 3000);
-
-    document.querySelector('.queue-panel').addEventListener('mouseenter', () => {
-      if (paused) return;
-      clearInterval(qTimer);
-      qIdx = 0;
-      renderQueue();
-      qTimer = setInterval(() => {
-        if (paused) return;
-        qIdx = (qIdx + 1) % items.length;
-        renderQueue();
-      }, 3000);
-    });
-
-    // Form Validation (error under its own field, honest demo notice)
-    const form = document.getElementById('trialForm');
-    const emailInput = document.getElementById('workEmail');
-    const emailMsg = document.getElementById('emailMsg');
-    const formNote = document.getElementById('formNote');
-
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const val = emailInput.value.trim();
-      if (!val || !val.includes('@') || !val.includes('.')) {
-        emailMsg.textContent = '请输入有效的工作邮箱地址。';
-        emailInput.focus();
-        return;
+    const DIFFS = {
+      retry: {
+        stats: '+14 / -6 · retry.ts',
+        lines: [
+          { o: '18', n: '18', t: 'ctx', code: 'export async function withBackoff<T>(fn: () => Promise<T>, attempt = 0): Promise<T> {' },
+          { o: '19', n: '',   t: 'del', code: '  const delay = Math.min(1000 * 2 ** attempt, 30_000);' },
+          { o: '',   n: '19', t: 'add', code: '  const base = Math.min(240 * 2 ** attempt, 12_000);' },
+          { o: '',   n: '20', t: 'add', code: '  const delay = Math.round(base * (0.85 + Math.random() * 0.3));' },
+          { o: '20', n: '21', t: 'ctx', code: '  try {' },
+          { o: '21', n: '22', t: 'ctx', code: '    return await fn();' },
+          { o: '22', n: '23', t: 'ctx', code: '  } catch (err) {' },
+          { o: '23', n: '',   t: 'del', code: '    if (attempt >= 5) throw err;' },
+          { o: '',   n: '24', t: 'add', code: '    if (attempt >= 4 || isFatal(err)) throw err;' },
+          { o: '24', n: '25', t: 'ctx', code: '    await sleep(delay);' },
+          { o: '25', n: '26', t: 'ctx', code: '    return withBackoff(fn, attempt + 1);' },
+          { o: '26', n: '27', t: 'ctx', code: '  }' },
+          { o: '27', n: '28', t: 'ctx', code: '}' }
+        ]
+      },
+      queue: {
+        stats: '+9 / -3 · queue.ts',
+        lines: [
+          { o: '42', n: '42', t: 'ctx', code: 'export async function enqueueTrain(prId: number, sha: string) {' },
+          { o: '43', n: '',   t: 'del', code: '  return db.insert(trains).values({ prId, sha, state: "pending" });' },
+          { o: '',   n: '43', t: 'add', code: '  return withAdvisoryLock(`train:${prId}`, async (tx) => {' },
+          { o: '',   n: '44', t: 'add', code: '    return tx.insert(trains).values({ prId, sha, state: "queued" });' },
+          { o: '',   n: '45', t: 'add', code: '  });' },
+          { o: '44', n: '46', t: 'ctx', code: '}' }
+        ]
+      },
+      lock: {
+        stats: '+11 / -2 · lock.ts',
+        lines: [
+          { o: '07', n: '07', t: 'ctx', code: 'export async function withAdvisoryLock<T>(key: string, run: (tx: Tx) => Promise<T>) {' },
+          { o: '08', n: '',   t: 'del', code: '  return db.transaction(run);' },
+          { o: '',   n: '08', t: 'add', code: '  return db.transaction(async (tx) => {' },
+          { o: '',   n: '09', t: 'add', code: '    await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${key}))`);' },
+          { o: '',   n: '10', t: 'add', code: '    return run(tx);' },
+          { o: '',   n: '11', t: 'add', code: '  });' },
+          { o: '09', n: '12', t: 'ctx', code: '}' }
+        ]
       }
-      emailMsg.textContent = '';
-      formNote.style.color = '#116336';
-      formNote.textContent = '前端表单校验已通过（当前为演示页面，未连接后端发送服务）。';
+    };
+
+    const viewport = document.getElementById('diffViewport');
+    const statsEl = document.getElementById('diffStats');
+    const tabsActiveLayer = document.getElementById('tabsActiveLayer');
+    const tabButtons = Array.from(document.querySelectorAll('.tabs-row--base .tab-btn'));
+
+    function renderDiff(key) {
+      const data = DIFFS[key];
+      viewport.innerHTML = data.lines.map((line) => {
+        const cls = line.t === 'add' ? 'diff-line diff-line--add' : line.t === 'del' ? 'diff-line diff-line--del' : 'diff-line';
+        const sig = line.t === 'add' ? '+' : line.t === 'del' ? '-' : ' ';
+        const escaped = line.code.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        return `<div class="${cls}"><span class="ln">${line.o}</span><span class="ln">${line.n}</span><span class="sig">${sig}</span><span>${escaped}</span></div>`;
+      }).join('');
+      statsEl.textContent = data.stats;
+    }
+
+    function updateTabClip(index) {
+      const total = tabButtons.length;
+      const left = (index / total) * 100;
+      const right = ((total - 1 - index) / total) * 100;
+      tabsActiveLayer.style.clipPath = `inset(0 ${right.toFixed(2)}% 0 ${left.toFixed(2)}% round 999px)`;
+    }
+
+    let switchTimer = null;
+    tabButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.file;
+        const idx = Number(btn.dataset.index);
+        tabButtons.forEach((b) => b.setAttribute('aria-selected', String(b === btn)));
+        updateTabClip(idx);
+
+        clearTimeout(switchTimer);
+        viewport.classList.add('is-switching');
+        switchTimer = setTimeout(() => {
+          renderDiff(key);
+          viewport.classList.remove('is-switching');
+        }, 120);
+      });
     });
+
+    renderDiff('retry');
+    updateTabClip(0);
+
+    // Zero-layout-shift Accept toggle
+    const acceptBtn = document.getElementById('acceptBtn');
+    acceptBtn.addEventListener('click', () => {
+      const next = acceptBtn.dataset.accepted !== 'true';
+      acceptBtn.dataset.accepted = String(next);
+    });
+
+    // Asymmetric Hold-to-Merge + Interruptible Sonner Toast
+    const holdBtn = document.getElementById('holdBtn');
+    const holdBtnText = document.getElementById('holdBtnText');
+    const mergeToast = document.getElementById('mergeToast');
+    const queue418Status = document.getElementById('queue418Status');
+    let holdTimer = null;
+    let toastTimer = null;
+    let merged = false;
+
+    function showToast() {
+      clearTimeout(toastTimer);
+      mergeToast.classList.add('is-visible');
+      toastTimer = setTimeout(() => mergeToast.classList.remove('is-visible'), 3600);
+    }
+
+    mergeToast.addEventListener('click', () => {
+      clearTimeout(toastTimer);
+      mergeToast.classList.remove('is-visible');
+    });
+
+    function startHold(e) {
+      if (merged || e.button > 0) return;
+      holdBtn.classList.add('is-holding');
+      clearTimeout(holdTimer);
+      holdTimer = setTimeout(() => {
+        merged = true;
+        holdBtn.classList.remove('is-holding');
+        holdBtn.classList.add('is-merged');
+        holdBtnText.textContent = 'Merged to queue';
+        queue418Status.textContent = '00:01 · queued';
+        showToast();
+      }, 1200);
+    }
+
+    function cancelHold() {
+      if (merged) return;
+      clearTimeout(holdTimer);
+      holdBtn.classList.remove('is-holding');
+    }
+
+    holdBtn.addEventListener('pointerdown', startHold);
+    holdBtn.addEventListener('pointerup', cancelHold);
+    holdBtn.addEventListener('pointerleave', cancelHold);
+    holdBtn.addEventListener('pointercancel', cancelHold);
   </script>
 </body>
 </html>
